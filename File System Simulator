@@ -1,0 +1,85 @@
+class File:
+    def __init__(self, name):
+        self.name = name
+        self.permission = "rw"
+
+
+class Directory:
+    def __init__(self, name):
+        self.name = name
+        self.files = {}
+        self.dirs = {}
+        self.parent = None
+
+
+class FileSystem:
+
+    def __init__(self, quota):
+        self.root = Directory("root")
+        self.current = self.root
+        self.quota = quota
+        self.used = 0
+
+    def mkdir(self, name):
+        if name in self.current.dirs:
+            print("Directory already exists")
+        else:
+            new_dir = Directory(name)
+            new_dir.parent = self.current
+            self.current.dirs[name] = new_dir
+            print("Directory created:", name)
+
+    def touch(self, name):
+        if self.used >= self.quota:
+            print("Disk quota exceeded")
+        else:
+            self.current.files[name] = File(name)
+            self.used += 1
+            print("File created:", name)
+
+    def ls(self):
+        print("\nCurrent Directory:", self.current.name)
+        print("Directories:", list(self.current.dirs.keys()))
+        print("Files:", list(self.current.files.keys()))
+
+    def cd(self, name):
+        if name == "..":
+            if self.current.parent:
+                self.current = self.current.parent
+                print("Moved to:", self.current.name)
+        elif name in self.current.dirs:
+            self.current = self.current.dirs[name]
+            print("Moved to:", name)
+        else:
+            print("Directory not found")
+
+    def rm(self, name):
+        if name in self.current.files:
+            del self.current.files[name]
+            self.used -= 1
+            print("File removed:", name)
+        elif name in self.current.dirs:
+            del self.current.dirs[name]
+            print("Directory removed:", name)
+        else:
+            print("File/Directory not found")
+
+
+# Example execution
+fs = FileSystem(quota=5)
+
+fs.mkdir("docs")
+fs.mkdir("images")
+
+fs.ls()
+
+fs.cd("docs")
+
+fs.touch("file1.txt")
+fs.touch("file2.txt")
+
+fs.ls()
+
+fs.rm("file1.txt")
+
+fs.ls()
